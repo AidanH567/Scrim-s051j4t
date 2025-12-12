@@ -21,15 +21,20 @@ function App() {
    * the expensive "sort" method call on each render.
    */
   // Comment these 4 lines out when testing your solution below
-  const startTime1 = Date.now()
-  const sortedProducts = [...productsData].sort(
-    (a, b) => a.name.localeCompare(b.name)
-  )
-  const endTime1 = Date.now()
-  console.log(`Took ${endTime1 - startTime1}ms`)
+  // const startTime1 = Date.now()
+  // const sortedProducts = [...productsData].sort(
+  //   (a, b) => a.name.localeCompare(b.name)
+  // )
+  // const endTime1 = Date.now()
+  // console.log(`Took ${endTime1 - startTime1}ms`)
 
   // const startTime2 = Date.now()
   
+  const sortedProducts = React.useMemo(() => {
+    const sortedProducts = [...productsData].sort(
+    (a, b) => a.name.localeCompare(b.name)
+    )
+  }, [sortedProducts])
   /**
    * Challenge: memoize the sorting calculation of sortedProducts
    * so that it only happens if the value of "sort" changes.
