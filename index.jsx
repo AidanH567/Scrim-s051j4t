@@ -1,13 +1,12 @@
-import React from "react"
-import ReactDOM from "react-dom/client"
- const ProductsList = React.lazy(() => {
-  return import("./ProductsList")
-})
 
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import Product from "./Product"
+import productsData from "./data"
 
 function App() {
   const [count, setCount] = React.useState(0)
-  const [showProducts, setShowProducts] = React.useState(false)
+  const [sort, setSort] = React.useState(false)
 
   function increment() {
     setCount(prevCount => prevCount + 1)
@@ -16,37 +15,58 @@ function App() {
   function decrement() {
     setCount(prevCount => prevCount - 1)
   }
+  /**
+   * NOTE: I recommend opening the dev tools performance tab and throttling
+   * to a 6x slowdown to help highlight the delays that are happening with
+   * the expensive "sort" method call on each render.
+   */
+  // Comment these 4 lines out when testing your solution below
+  const startTime1 = Date.now()
+  const sortedProducts = [...productsData].sort(
+    (a, b) => a.name.localeCompare(b.name)
+  )
+  const endTime1 = Date.now()
+  console.log(`Took ${endTime1 - startTime1}ms`)
+
+  // const startTime2 = Date.now()
+  
+  /**
+   * Challenge: memoize the sorting calculation of sortedProducts
+   * so that it only happens if the value of "sort" changes.
+   * 
+   * Make sure to comment out the version 
+   * above when testing your version here
+   */
+  
+  // const endTime2 = Date.now()
+  // console.log(`Took ${endTime2 - startTime2}ms`)
+
+  const visibleProducts = sort ? sortedProducts : productsData
 
   return (
     <>
       <h1>The current count is {count}</h1>
-      <button className="button" onClick={decrement}>
-        -
-            </button>
-      <button className="button" onClick={increment}>
-        +
-            </button>
+      <button className="button" onClick={decrement}>-</button>
+      <button className="button" onClick={increment}>+</button>
       <br />
       <br />
       <button
         className="button"
-        onClick={() => setShowProducts(prev => !prev)}
+        onClick={() => setSort(prev => !prev)}
       >
-        Show Products
-            </button>
+        {sort ? "Unsort" : "Sort"}
+      </button>
       <br />
       <br />
-      <React.Suspense fallback={<h2>Loading...</h2>}>
-        <div className="products-list">
-          {showProducts && <ProductsList />}
-        </div>
-      </React.Suspense>
+      <div className="products-list">
+        {
+          visibleProducts.map(product => (
+            <Product key={product.id} product={product} />
+          ))
+        }
+      </div>
     </>
   )
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-)
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
